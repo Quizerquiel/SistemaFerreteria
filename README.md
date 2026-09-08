@@ -1,17 +1,16 @@
-# Sistema Ferretería — Demo
+# Sistema Ferretería — API (Backend)
 
-Sistema de gestión para una ferretería: base de datos SQL Server, backend en
-ASP.NET Core (.NET 10) y frontend en React, empaquetable como app de
-escritorio con Tauri. Es una demo de portafolio, sin autenticación: todo el
-sistema lo controla un único administrador.
+Backend del sistema de gestión para una ferretería: base de datos SQL Server
+y API REST en ASP.NET Core (.NET 10). Es una demo de portafolio, sin
+autenticación: todo el sistema lo controla un único administrador.
+
+El frontend (React + Tauri) vive en un repositorio aparte:
+**https://github.com/Quizerquiel/FerreteriaApp**
 
 ## Requisitos
 
 - SQL Server 2019+ (o SQL Server Express) corriendo en `localhost`
 - .NET SDK 10
-- Node.js 20+ y npm
-- Para compilar el instalador de escritorio: Rust (`rustup`) y la CLI de Tauri
-  (`@tauri-apps/cli`, ya está como dependencia de desarrollo del frontend)
 
 ## 1. Base de datos
 
@@ -42,28 +41,14 @@ La cadena de conexión está en `appsettings.json`
 (`Server=localhost;Database=FerreteriaDB;Trusted_Connection=True;...`).
 Ajústala si tu instancia de SQL Server usa otro nombre o autenticación SQL.
 
-## 3. Frontend (FerreteriaApp)
+## 3. Frontend
 
-```powershell
-cd FerreteriaApp
-npm install
-npm run dev
-```
+El frontend (React + Vite + Tailwind, empaquetable como app de escritorio con
+Tauri) está en su propio repositorio:
+**https://github.com/Quizerquiel/FerreteriaApp**
 
-Levanta en `http://localhost:5173` y consume la API en
-`http://localhost:5017/api` (configurable en `.env`, ver `.env.example`).
-
-### Empaquetar como app de escritorio (Tauri)
-
-```powershell
-cd FerreteriaApp
-npm run tauri build
-```
-
-Genera un instalador nativo de Windows (`.msi` y/o `.exe` NSIS) en
-`src-tauri/target/release/bundle/`. La app empaquetada sigue necesitando que
-el backend (`FerreteriaApi`) y SQL Server estén corriendo en la misma
-máquina — no es una app standalone con datos embebidos.
+Necesita esta API corriendo en `http://localhost:5017` (o la URL que le
+configures en su `.env`) para funcionar.
 
 ## Guion de demo (5 minutos)
 

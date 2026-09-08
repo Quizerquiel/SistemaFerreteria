@@ -4,15 +4,6 @@ obj/
 .vs/
 *.user
 
-# Node / frontend
-node_modules/
-dist/
-.env
-.env.local
-
-# Tauri (Rust)
-src-tauri/target/
-
 # OS / editor
 .DS_Store
 Thumbs.db
