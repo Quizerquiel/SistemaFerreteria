@@ -36,13 +36,21 @@ public class ReporteService(AppDbContext db) : IReporteService
     }
 
     public async Task<List<ProductoMasVendidoDto>> GetProductosMasVendidosAsync(DateTime desde, DateTime hasta, int top)
-        => await db.DetalleVenta
+    {
+        // EF Core no traduce GroupBy+Sum sobre propiedades de navegacion a SQL; se trae el
+        // detalle plano (dataset pequeno en esta demo) y se agrupa en memoria.
+        var lineas = await db.DetalleVenta
             .Where(d => d.Venta.Estado == "Completada" && d.Venta.FechaVenta >= desde && d.Venta.FechaVenta <= hasta)
-            .GroupBy(d => new { d.ProductoId, d.Producto.Sku, d.Producto.Nombre })
-            .Select(g => new ProductoMasVendidoDto(g.Key.ProductoId, g.Key.Sku, g.Key.Nombre, g.Sum(d => d.Cantidad), g.Sum(d => d.Subtotal ?? 0)))
+            .Select(d => new { d.ProductoId, d.Producto.Sku, d.Producto.Nombre, d.Cantidad, Subtotal = d.Subtotal ?? 0 })
+            .ToListAsync();
+
+        return lineas
+            .GroupBy(d => new { d.ProductoId, d.Sku, d.Nombre })
+            .Select(g => new ProductoMasVendidoDto(g.Key.ProductoId, g.Key.Sku, g.Key.Nombre, g.Sum(d => d.Cantidad), g.Sum(d => d.Subtotal)))
             .OrderByDescending(p => p.CantidadVendida)
             .Take(top)
-            .ToListAsync();
+            .ToList();
+    }
 
     public async Task<List<ProductoStockBajoDto>> GetProductosStockBajoAsync()
     {
@@ -62,12 +70,19 @@ public class ReporteService(AppDbContext db) : IReporteService
             .ToListAsync();
 
     public async Task<List<CompraPorProveedorDto>> GetComprasPorProveedorAsync(DateTime desde, DateTime hasta)
-        => await db.Compras
+    {
+        // Mismo motivo que en GetProductosMasVendidosAsync: se agrupa en memoria.
+        var compras = await db.Compras
             .Where(c => c.Estado == "Completada" && c.FechaCompra >= desde && c.FechaCompra <= hasta)
-            .GroupBy(c => new { c.ProveedorId, c.Proveedor.Nombre })
+            .Select(c => new { c.ProveedorId, c.Proveedor.Nombre, c.Total })
+            .ToListAsync();
+
+        return compras
+            .GroupBy(c => new { c.ProveedorId, c.Nombre })
             .Select(g => new CompraPorProveedorDto(g.Key.ProveedorId, g.Key.Nombre, g.Count(), g.Sum(c => c.Total)))
             .OrderByDescending(p => p.TotalComprado)
-            .ToListAsync();
+            .ToList();
+    }
 
     public async Task<UtilidadEstimadaDto> GetUtilidadEstimadaAsync(DateTime desde, DateTime hasta)
     {
