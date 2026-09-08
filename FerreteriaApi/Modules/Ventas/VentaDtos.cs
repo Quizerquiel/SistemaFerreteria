@@ -11,7 +11,7 @@ public record VentaListDto(
     string Estado
 );
 
-public record DetalleVentaDto(int ProductoId, string Producto, decimal Cantidad, decimal PrecioUnitario, decimal Subtotal);
+public record DetalleVentaDto(int DetalleVentaId, int ProductoId, string Producto, decimal Cantidad, decimal PrecioUnitario, decimal Subtotal, decimal CantidadDevuelta);
 
 public record PagoVentaDto(int PagoVentaId, decimal Monto, string FormaPago, DateTime FechaPago);
 

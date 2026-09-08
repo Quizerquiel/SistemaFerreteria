@@ -4,11 +4,14 @@ obj/
 .vs/
 *.user
 
-# Node (futuro frontend)
+# Node / frontend
 node_modules/
 dist/
 .env
 .env.local
+
+# Tauri (Rust)
+src-tauri/target/
 
 # OS / editor
 .DS_Store

@@ -48,7 +48,14 @@ public class VentaService(AppDbContext db) : IVentaService
 
         var detalle = await db.DetalleVenta
             .Where(d => d.VentaId == id)
-            .Select(d => new DetalleVentaDto(d.ProductoId, d.Producto.Nombre, d.Cantidad, d.PrecioUnitario, d.Subtotal ?? 0))
+            .Select(d => new DetalleVentaDto(
+                d.DetalleVentaId,
+                d.ProductoId,
+                d.Producto.Nombre,
+                d.Cantidad,
+                d.PrecioUnitario,
+                d.Subtotal ?? 0,
+                d.DetalleDevolucionVenta.Sum(dd => (decimal?)dd.Cantidad) ?? 0))
             .ToListAsync();
 
         var pagos = await db.PagosVenta
@@ -177,9 +184,18 @@ public class VentaService(AppDbContext db) : IVentaService
         var detalleVentaIds = dto.Detalle.Select(d => d.DetalleVentaId).ToList();
         var lineasVenta = await db.DetalleVenta
             .Where(d => d.VentaId == ventaId && detalleVentaIds.Contains(d.DetalleVentaId))
+            .Select(d => new { d.DetalleVentaId, d.ProductoId, d.PrecioUnitario, d.Cantidad, YaDevuelto = d.DetalleDevolucionVenta.Sum(dd => (decimal?)dd.Cantidad) ?? 0 })
             .ToListAsync();
 
         if (lineasVenta.Count != dto.Detalle.Count) return false;
+
+        // Evita devolver mas unidades de las que realmente se vendieron en esa linea.
+        var excedeDisponible = dto.Detalle.Any(item =>
+        {
+            var linea = lineasVenta.First(l => l.DetalleVentaId == item.DetalleVentaId);
+            return item.Cantidad > linea.Cantidad - linea.YaDevuelto;
+        });
+        if (excedeDisponible) return false;
 
         db.DetalleDevolucionVenta.AddRange(dto.Detalle.Select(item =>
         {
